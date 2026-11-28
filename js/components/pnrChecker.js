@@ -160,12 +160,16 @@ export class PNRCheckerComponent {
     });
 
     this.container.querySelector("#btnShareWhatsApp")?.addEventListener("click", () => {
+      const liveUrl =
+        window.location?.origin && !window.location.origin.includes("localhost") && !window.location.origin.includes("127.0.0.1")
+          ? `${window.location.origin}/`
+          : "https://whereismytrain-seven.vercel.app/";
       const shareText = encodeURIComponent(
         `🚆 RailPulse Live Journey Update\n` +
           `Train: ${pnr.trainNumber} ${pnr.trainName}\n` +
           `Route: ${pnr.from} ➔ ${pnr.to} | PNR: ${pnr.pnr}\n` +
           `Status: ${pnr.chartStatus} (${pnr.passengers[0]?.currentStatus || "CNF"})\n` +
-          `Track live: https://mohammed-ashraf-shaik.github.io/where_is_my_train/`
+          `Track live: ${liveUrl}`
       );
       window.open(`https://api.whatsapp.com/send?text=${shareText}`, "_blank");
     });

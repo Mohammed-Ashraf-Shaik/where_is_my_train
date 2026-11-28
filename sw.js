@@ -4,11 +4,10 @@
  * Strategy: Cache First, Network Fallback
  */
 
-const CACHE_NAME = "railpulse-v1.4.0";
+const CACHE_NAME = "railpulse-v1.5.0";
 
 const STATIC_ASSETS = [
   "./",
-  "./index.html",
   "./manifest.json",
   "./css/style.css",
   "./js/core/appStore.js",
@@ -83,9 +82,9 @@ self.addEventListener("fetch", (event) => {
         }
         return networkResponse;
       }).catch(() => {
-        // If offline and request is an HTML navigation, serve offline cached index
+        // If offline and request is an HTML navigation, serve offline cached root shell
         if (event.request.headers.get("accept") && event.request.headers.get("accept").includes("text/html")) {
-          return caches.match("./index.html");
+          return caches.match("./");
         }
       });
     })
