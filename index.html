@@ -5,87 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RailPulse - Where Is My Train: Live Reality Tracker</title>
   <meta name="theme-color" content="#282B4A">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23282B4A'/><circle cx='32' cy='32' r='22' fill='%23EEEBDA'/><text x='32' y='41' font-size='26' text-anchor='middle'>🚆</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23282B4A'/><circle cx='32' cy='32' r='22' fill='%23EEEBDA'/><text x='32' y='41' font-size='26' text-anchor='middle'>🚆</text></svg>">
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Custom Midnight Indigo & Vanilla Stylesheet -->
+  <!-- Custom Midnight Indigo & Vanilla Editorial Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-[#1C1E34] text-[#EEEBDA] flex flex-col min-h-screen">
+<body class="ui-body flex flex-col min-h-screen">
 
   <!-- ========================================================================
-       TOP NAVIGATION BAR - MIDNIGHT INDIGO PALETTE
+       TOP NAVIGATION BAR - MIDNIGHT INDIGO & VANILLA
        ======================================================================== -->
-  <header class="sticky top-0 z-50 bg-[#282B4A]/95 backdrop-blur-md border-b border-[#EEEBDA]/15 px-4 py-3">
+  <header class="sticky top-0 z-50 ui-header border-b px-4 py-2.5 backdrop-blur-md">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       
       <!-- Brand Logo -->
       <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-[#EEEBDA] text-[#282B4A] flex items-center justify-center font-bold shadow-md">
-          <span class="text-xl">🚆</span>
+        <div class="w-9 h-9 rounded-xl ui-pill-active flex items-center justify-center font-bold">
+          <span class="text-lg">🚆</span>
         </div>
         <div>
           <div class="flex items-center space-x-2">
-            <h1 class="text-base font-extrabold tracking-tight text-[#EEEBDA] font-display">
+            <h1 class="text-base font-extrabold tracking-tight ui-text font-display">
               RailPulse
             </h1>
-            <span class="badge-pill bg-[#EEEBDA]/15 text-[#EEEBDA] border border-[#EEEBDA]/25 text-[9px]">
+            <span class="badge-pill ui-elevated text-[9px]">
               LIVE TRACKING
             </span>
           </div>
-          <p class="text-[10px] text-[#C8C5B4]">Indian Railways Real-Time Movement Engine</p>
+          <p class="text-[10px] ui-muted">Indian Railways Real-Time Movement Engine</p>
         </div>
       </div>
 
-      <!-- Train Selector Dropdown & Quick Search -->
-      <div class="flex items-center space-x-2 flex-1 max-w-md">
+      <!-- Active Train Selector -->
+      <div class="flex items-center space-x-2 flex-1 min-w-[230px] max-w-md">
         <div class="relative w-full">
-          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#C8C5B4] text-xs">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none ui-muted text-xs">
             🔍
           </span>
           <select 
             id="trainSelect" 
-            class="w-full pl-8 pr-4 py-2 bg-[#32365C] border border-[#EEEBDA]/20 rounded-xl text-xs font-semibold text-[#EEEBDA] focus:outline-none focus:border-[#EEEBDA] transition cursor-pointer">
-            <!-- Populated dynamically via JS -->
+            class="w-full pl-8 pr-4 py-2 ui-input rounded-xl text-xs font-semibold transition cursor-pointer">
           </select>
         </div>
       </div>
 
-      <!-- Live Header Actions & Status Badges -->
+      <!-- Header Utility Controls -->
       <div class="flex items-center space-x-2 text-xs">
-        <!-- Live Delay Badge -->
-        <div id="headerDelayBadge" class="badge-pill bg-[#2EC4B6]/20 text-[#2EC4B6] border border-[#2EC4B6]/40 flex items-center space-x-1.5">
+        <div id="headerDelayBadge" class="badge-pill bg-[#2EC4B6]/15 text-[#2EC4B6] border border-[#2EC4B6]/40 flex items-center space-x-1.5">
           <span class="w-2 h-2 rounded-full bg-[#2EC4B6] animate-pulse"></span>
           <span id="headerDelayText">Right Time</span>
         </div>
 
-        <!-- Simulation Speed Multiplier Toggle -->
         <button 
           id="btnSimSpeed" 
-          title="Toggle Simulation Speed"
-          class="px-2.5 py-1.5 rounded-lg bg-[#32365C] hover:bg-[#3E4370] border border-[#EEEBDA]/20 text-[#EEEBDA] font-mono font-bold transition">
+          title="Simulation Time Multiplier (1x - 10x)"
+          class="px-2.5 py-1.5 rounded-lg ui-elevated font-mono font-bold transition">
           1x
         </button>
 
-        <!-- Audio Mute / Unmute Button -->
         <button 
           id="btnAudioToggle" 
-          title="Sound Effects (Horn & Rail Clatter)"
-          class="p-2 rounded-lg bg-[#32365C] hover:bg-[#3E4370] border border-[#EEEBDA]/20 text-[#EEEBDA] transition">
+          title="Mute / Unmute Acoustics (M)"
+          class="p-2 rounded-lg ui-elevated transition">
           🔊
         </button>
 
-        <!-- Day / Night Lighting Mode Toggle -->
         <button 
           id="btnThemeToggle" 
-          title="Toggle Midnight Indigo / Vanilla Mode"
-          class="p-2 rounded-lg bg-[#32365C] hover:bg-[#3E4370] border border-[#EEEBDA]/20 text-[#F6AE2D] transition">
-          🌙
+          title="Switch Midnight Indigo / Cream Vanilla Theme"
+          class="px-2.5 py-1.5 rounded-lg ui-elevated font-bold text-xs transition flex items-center space-x-1">
+          <span id="themeIcon">🌙</span><span id="themeLabel" class="hidden sm:inline">Indigo</span>
         </button>
       </div>
 
@@ -93,9 +87,9 @@
   </header>
 
   <!-- Offline In-Train Mode Banner -->
-  <div id="offlineIndicatorBanner" class="hidden bg-[#282B4A] border-b border-[#EEEBDA]/20 px-4 py-2 text-center text-xs text-[#EEEBDA] shadow-inner flex items-center justify-center space-x-2">
+  <div id="offlineIndicatorBanner" class="hidden ui-header border-b px-4 py-2 text-center text-xs shadow-inner flex items-center justify-center space-x-2">
     <span>📡</span>
-    <span><strong>Offline In-Train Transit Mode Active:</strong> Operating seamlessly via cached timetable & dead reckoning kinematic simulation. No cellular data required.</span>
+    <span><strong>Offline In-Train Transit Mode Active:</strong> Operating seamlessly via cached timetable & dead reckoning simulation.</span>
   </div>
 
   <!-- ========================================================================
@@ -103,281 +97,252 @@
        ======================================================================== -->
   <main class="max-w-7xl mx-auto w-full px-4 py-4 flex-1 flex flex-col space-y-4">
 
-    <!-- PRIMARY INTERACTIVE VISUALIZATION STAGE -->
-    <section class="transit-card p-2 flex flex-col relative overflow-hidden bg-[#282B4A]">
+    <!-- PRIMARY INTERACTIVE TRACK REALITY STAGE -->
+    <section class="transit-card p-3 flex flex-col relative overflow-hidden">
       
-      <!-- Stage Header & Multi-View Camera Switcher Tabs -->
-      <div class="flex flex-wrap items-center justify-between gap-2 p-2 border-b border-[#EEEBDA]/15">
+      <!-- Clean Two-Row Stage Control Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b ui-border">
         
-        <!-- Camera Perspectives -->
-        <div class="flex items-center space-x-1.5 bg-[#1C1E34] p-1 rounded-xl border border-[#EEEBDA]/15">
-          <button id="viewBtnAerial" class="view-btn active px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5">
-            <span>🛰️</span><span>Track Aerial</span>
-          </button>
-          <button id="viewBtnCab" class="view-btn px-3 py-1.5 rounded-lg text-xs font-bold text-[#C8C5B4] hover:text-white flex items-center space-x-1.5">
-            <span>🚆</span><span>Cab Windshield</span>
-          </button>
-          <button id="viewBtnPlatform" class="view-btn px-3 py-1.5 rounded-lg text-xs font-bold text-[#C8C5B4] hover:text-white flex items-center space-x-1.5">
-            <span>🚉</span><span>Station 2.5D</span>
-          </button>
-        </div>
-
-        <!-- Weather FX Selector Controls -->
-        <div class="flex items-center space-x-1 bg-[#1C1E34] p-1 rounded-xl border border-[#EEEBDA]/15 text-xs">
-          <span class="text-[10px] text-[#C8C5B4] px-1 font-semibold uppercase">Weather:</span>
-          <button id="weatherBtnClear" class="weather-btn px-2 py-1 rounded-lg text-[#282B4A] font-bold bg-[#EEEBDA] border border-[#EEEBDA]" title="Clear Tracks">☀️ Clear</button>
-          <button id="weatherBtnRain" class="weather-btn px-2 py-1 rounded-lg text-[#C8C5B4] hover:text-[#EEEBDA]" title="Monsoon Rain">🌧️ Rain</button>
-          <button id="weatherBtnFog" class="weather-btn px-2 py-1 rounded-lg text-[#C8C5B4] hover:text-[#EEEBDA]" title="Dense Fog">🌫️ Fog</button>
-          <button id="weatherBtnStorm" class="weather-btn px-2 py-1 rounded-lg text-[#C8C5B4] hover:text-[#EEEBDA]" title="Thunderstorm">⚡ Storm</button>
-        </div>
-
-        <!-- Soundboard & Emergency SOS Bar -->
-        <div class="flex items-center space-x-1.5">
-          <button id="btnWhistle" title="Guard Whistle" class="px-2 py-1 rounded-lg bg-[#32365C] hover:bg-[#3E4370] text-[#EEEBDA] text-xs font-bold border border-[#EEEBDA]/20 transition">
-            哨 Whistle
-          </button>
-          <button id="btnBell" title="Level Crossing Ding" class="px-2 py-1 rounded-lg bg-[#32365C] hover:bg-[#3E4370] text-[#F6AE2D] text-xs font-bold border border-[#EEEBDA]/20 transition">
-            🔔 Crossing
-          </button>
-          <button id="btnAnnounceHi" title="Hindi Station Announcement (Kripya Dhyan Dijiye)" class="px-2 py-1 rounded-lg bg-[#32365C] hover:bg-[#3E4370] text-[#2EC4B6] text-xs font-bold border border-[#EEEBDA]/20 transition">
-            🗣️ घोषणा
-          </button>
-          <button id="btnAnnounceEn" title="English Station Announcement" class="px-2 py-1 rounded-lg bg-[#32365C] hover:bg-[#3E4370] text-[#EEEBDA] text-xs font-bold border border-[#EEEBDA]/20 transition">
-            🗣️ Announce
-          </button>
-          <button id="btnEmergencySOS" title="RailMadad 182 Emergency SOS" class="px-2.5 py-1 rounded-lg bg-[#E71D36] hover:bg-[#D90429] text-white text-xs font-extrabold shadow-md transition">
-            🚨 SOS
-          </button>
-        </div>
-
-        <!-- HUD Status Banner -->
-        <div class="flex items-center space-x-3 text-xs">
-          <div class="flex items-center space-x-1.5 text-[#C8C5B4]">
-            <span class="w-2 h-2 rounded-full bg-[#F26419] transit-pulse"></span>
-            <span id="activeTrainMeta" class="font-mono text-[#EEEBDA] font-bold">22436 Vande Bharat</span>
+        <!-- Left Group: Camera Perspective + Follow/Overview Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center space-x-1 ui-surface p-1 rounded-xl">
+            <button id="viewBtnAerial" class="view-btn active px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5">
+              <span>🛰️</span><span>Track Reality</span>
+            </button>
+            <button id="viewBtnCab" class="view-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5">
+              <span>🚆</span><span>Cab Cockpit</span>
+            </button>
+            <button id="viewBtnPlatform" class="view-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5">
+              <span>🚉</span><span>Station 2.5D</span>
+            </button>
           </div>
-          <span class="text-[#C8C5B4]/50">|</span>
-          <span id="activeSectorMeta" class="text-[#EEEBDA] font-medium">NDLS ➔ BSB</span>
+
+          <div id="aerialModeControls" class="flex items-center space-x-1 ui-surface p-1 rounded-xl text-xs">
+            <button id="btnCamFollow" class="view-btn active px-2.5 py-1 rounded-lg font-bold">Follow</button>
+            <button id="btnCamOverview" class="view-btn px-2.5 py-1 rounded-lg font-bold">Route Map</button>
+            <button id="btnZoomOut" title="Zoom Out" class="px-2 py-1 rounded-lg ui-muted hover:ui-text font-mono font-bold">−</button>
+            <button id="btnZoomIn" title="Zoom In" class="px-2 py-1 rounded-lg ui-muted hover:ui-text font-mono font-bold">+</button>
+          </div>
+        </div>
+
+        <!-- Right Group: Weather FX + Conductor Soundboard -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center space-x-1 ui-surface p-1 rounded-xl text-[11px]">
+            <button id="weatherBtnClear" class="weather-btn active px-2 py-1 rounded-lg" title="Clear Skies">☀️ Clear</button>
+            <button id="weatherBtnRain" class="weather-btn px-2 py-1 rounded-lg" title="Monsoon Rain">🌧️ Rain</button>
+            <button id="weatherBtnFog" class="weather-btn px-2 py-1 rounded-lg" title="Dense Fog">🌫️ Fog</button>
+            <button id="weatherBtnStorm" class="weather-btn px-2 py-1 rounded-lg" title="Thunderstorm">⚡ Storm</button>
+          </div>
+
+          <div class="flex items-center space-x-1">
+            <button id="btnWhistle" title="Guard Whistle" class="px-2 py-1.5 rounded-lg ui-elevated text-[11px] font-bold transition">
+              🎵 Guard
+            </button>
+            <button id="btnBell" title="Level Crossing Bell" class="px-2 py-1.5 rounded-lg ui-elevated text-[11px] font-bold transition" style="color: var(--accent-gold);">
+              🔔 Crossing
+            </button>
+            <button id="btnAnnounceHi" title="Hindi Station PA Announcement" class="px-2 py-1.5 rounded-lg ui-elevated text-[11px] font-bold transition" style="color: var(--signal-green);">
+              🗣️ घोषणा
+            </button>
+            <button id="btnAnnounceEn" title="English Station PA Announcement" class="px-2 py-1.5 rounded-lg ui-elevated text-[11px] font-bold transition">
+              🗣️ PA En
+            </button>
+            <button id="btnEmergencySOS" title="RailMadad 182 Emergency SOS" class="px-2.5 py-1.5 rounded-lg bg-[#E71D36] hover:bg-[#C81E1E] text-white text-[11px] font-extrabold shadow-sm transition">
+              🚨 SOS
+            </button>
+          </div>
         </div>
 
       </div>
 
-      <!-- Viewports Canvas Container -->
-      <div id="mainCanvasContainer" class="w-full h-[400px] md:h-[480px] relative rounded-xl overflow-hidden bg-[#1C1E34]">
+      <!-- Active Corridor Summary Line -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 px-1 text-xs">
+        <div class="flex items-center space-x-2">
+          <span class="w-2 h-2 rounded-full bg-[#F26419] transit-pulse"></span>
+          <span id="activeTrainMeta" class="font-mono ui-text font-bold">22436 Vande Bharat Express</span>
+          <span class="ui-dim">|</span>
+          <span id="activeSectorMeta" class="ui-muted font-medium">New Delhi (NDLS) ➔ Varanasi Jn (BSB)</span>
+        </div>
+        <span class="text-[10px] font-mono ui-dim">Mouse wheel zooms in Follow mode</span>
+      </div>
+
+      <!-- Viewports Canvas Stage -->
+      <div id="mainCanvasContainer" class="w-full h-[380px] md:h-[450px] relative">
         
-        <!-- 1. Track 2.5D Canvas -->
         <canvas id="trackCanvas" class="w-full h-full block"></canvas>
-
-        <!-- 2. Cab Cockpit Container -->
         <div id="cabContainer" class="w-full h-full absolute inset-0 hidden"></div>
-
-        <!-- 3. Station Platform Container -->
         <div id="platformContainer" class="w-full h-full absolute inset-0 hidden"></div>
 
-        <!-- Floating In-Canvas Tactile Controls -->
-        <div class="absolute bottom-3 left-4 flex items-center space-x-1.5 z-20 bg-[#1C1E34]/85 backdrop-blur-md p-1 rounded-xl border border-[#EEEBDA]/20 shadow-lg">
-          <button id="quickHonkBtn" title="Honk Locomotive Horn (Space)" class="px-2.5 py-1 rounded-lg bg-[#F26419] hover:bg-[#d85511] text-[#EEEBDA] text-xs font-bold transition flex items-center space-x-1 shadow">
+        <!-- Floating In-Canvas Quick Controls -->
+        <div class="absolute bottom-3 left-3 flex items-center space-x-1.5 z-20 ui-card px-2 py-1.5 bg-opacity-90 backdrop-blur-md">
+          <button id="quickHonkBtn" title="Sound Locomotive Horn (Space)" class="px-2.5 py-1 rounded-lg bg-[#F26419] hover:bg-[#D95511] text-white text-xs font-bold transition flex items-center space-x-1 shadow-sm">
             <span>📢</span><span>Horn</span>
           </button>
-          <button id="quickAccelBtn" title="Accelerate Speed (W)" class="px-2 py-1 rounded-lg bg-[#32365C] hover:bg-[#3E4370] text-[#2EC4B6] text-xs font-mono font-bold border border-[#EEEBDA]/15 transition">
-            ▲ +10
+          <button id="quickAccelBtn" title="Accelerate Throttle (W)" class="px-2 py-1 rounded-lg ui-elevated text-[#2EC4B6] text-xs font-mono font-bold transition">
+            ▲ +15%
           </button>
-          <button id="quickBrakeBtn" title="Decelerate / Emergency Brake (S)" class="px-2 py-1 rounded-lg bg-[#32365C] hover:bg-[#3E4370] text-[#E71D36] text-xs font-mono font-bold border border-[#EEEBDA]/15 transition">
+          <button id="quickBrakeBtn" title="Toggle Emergency Brake (S)" class="px-2 py-1 rounded-lg ui-elevated text-[#E71D36] text-xs font-mono font-bold transition">
             ▼ Brake
           </button>
-          <button id="quickCamBtn" title="Cycle Camera Views (C)" class="px-2 py-1 rounded-lg bg-[#32365C] hover:bg-[#3E4370] text-[#EEEBDA] text-xs font-bold border border-[#EEEBDA]/15 transition">
+          <button id="quickCamBtn" title="Cycle Cameras (C)" class="px-2 py-1 rounded-lg ui-elevated text-xs font-bold transition">
             🎥 View
           </button>
         </div>
 
         <!-- Live Speed Watermark Overlay -->
-        <div class="absolute bottom-3 right-4 pointer-events-none text-right">
-          <div id="watermarkSpeed" class="text-3xl font-black font-mono text-[#EEEBDA] leading-none">124</div>
-          <div class="text-[9px] uppercase font-bold tracking-widest text-[#C8C5B4]">KM/H REALITY</div>
+        <div class="absolute bottom-3 right-4 pointer-events-none text-right ui-card px-3 py-1.5 bg-opacity-80 backdrop-blur-sm">
+          <div id="watermarkSpeed" class="text-2xl md:text-3xl font-black font-mono ui-text leading-none">124</div>
+          <div class="text-[9px] uppercase font-bold tracking-widest ui-muted mt-0.5">KM/H REALITY</div>
         </div>
 
       </div>
 
     </section>
 
-    <!-- LIVE TELEMETRY INSTRUMENT DASHBOARD & CONTROLS -->
+    <!-- LIVE TELEMETRY INSTRUMENT DASHBOARD & CLICKABLE RUNNING ROUTE STEPPER -->
     <section id="telemetryHUDContainer"></section>
 
-    <!-- TRANSIT POWER TOOLS & INTERACTIVE FEATURES TABS -->
-    <section class="transit-card p-4 bg-[#282B4A]">
+    <!-- TRANSIT SUITE & INTERACTIVE CONSOLE TABS -->
+    <section class="transit-card p-4">
       
-      <!-- Feature Navigation Pills -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-[#EEEBDA]/15 pb-3 mb-4">
-        <button id="tabBtnCopilot" class="ai-tab-btn active px-3.5 py-1.5 rounded-xl bg-[#EEEBDA] text-[#282B4A] text-xs font-bold flex items-center space-x-1.5 shadow-md">
+      <!-- Clean Horizontal Scrollable Navigation Strip -->
+      <div class="flex items-center space-x-2 border-b ui-border pb-3 mb-4 overflow-x-auto">
+        <button id="tabBtnCopilot" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-active text-xs font-bold flex items-center space-x-1.5 transition">
           <span>🧠</span><span>Route Intelligence</span>
         </button>
-        <button id="tabBtnDelay" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>⏱️</span><span>Neural Delay Predictor</span>
+        <button id="tabBtnDelay" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>⏱️</span><span>Delay Predictor</span>
         </button>
-        <button id="tabBtnCrowd" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>👥</span><span>Platform Crowd & Rush</span>
+        <button id="tabBtnCrowd" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>👥</span><span>Platform Rush</span>
         </button>
-        <button id="tabBtnOffline" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>📡</span><span>Offline Cell-Tower Mode</span>
+        <button id="tabBtnOffline" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>📡</span><span>Cell-Tower & Alarm</span>
         </button>
-        <button id="tabBtnCoaches" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>🚃</span><span>Coach Locator & PNR</span>
+        <button id="tabBtnCoaches" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>🚃</span><span>Coach & PNR</span>
         </button>
-        <button id="tabBtnStationBoard" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>🚉</span><span>Station Board & Route</span>
+        <button id="tabBtnStationBoard" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>🚉</span><span>Station Board</span>
         </button>
-        <button id="tabBtnBerths" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>🪑</span><span>3D Berth Map</span>
+        <button id="tabBtnBerths" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>🪑</span><span>Berth Map</span>
         </button>
-        <button id="tabBtnCatering" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>🍱</span><span>IRCTC Food Express</span>
+        <button id="tabBtnCatering" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>🍱</span><span>e-Catering</span>
         </button>
-        <button id="tabBtnDynamics" class="ai-tab-btn px-3.5 py-1.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/15 text-[#C8C5B4] text-xs font-bold hover:text-white flex items-center space-x-1.5">
-          <span>⚡</span><span>Traction & G-Force</span>
+        <button id="tabBtnDynamics" class="ai-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl ui-pill-inactive text-xs font-bold flex items-center space-x-1.5 transition">
+          <span>⚡</span><span>Traction & Track</span>
         </button>
       </div>
 
-      <!-- ====================================================================
-           TAB 1: ROUTE INTELLIGENCE TRAVEL CONCIERGE
-           ==================================================================== -->
+      <!-- TAB 1: ROUTE INTELLIGENCE CONCIERGE -->
       <div id="tabContentCopilot" class="ai-tab-panel">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          
-          <!-- Chat History Stream -->
-          <div class="md:col-span-2 flex flex-col h-[340px] bg-[#1C1E34] rounded-xl border border-[#EEEBDA]/15 p-3">
+          <div class="md:col-span-2 flex flex-col h-[340px] ui-surface rounded-xl p-3">
             <div id="chatMessages" class="flex-1 overflow-y-auto space-y-3 pr-2">
-              <!-- Welcome Message -->
               <div class="flex items-start space-x-2.5">
-                <span class="w-7 h-7 rounded-lg bg-[#EEEBDA] text-[#282B4A] flex items-center justify-center text-sm font-bold">🚆</span>
-                <div class="bg-[#282B4A] border border-[#EEEBDA]/15 rounded-2xl rounded-tl-none p-3 text-xs text-[#EEEBDA] max-w-[85%]">
+                <span class="w-7 h-7 rounded-lg ui-pill-active flex items-center justify-center text-sm font-bold flex-shrink-0">🚆</span>
+                <div class="ui-card rounded-2xl rounded-tl-none p-3 text-xs max-w-[85%]">
                   <p class="font-bold text-[#F26419] mb-1">RailPulse Conductor:</p>
-                  Namaste! Tracking your train with live telemetry and physical track progression. Ask me about current velocity, upcoming station arrival sides, delay forecasts, coach formation, or pantry meal options!
+                  Namaste! Tracking your train with live telemetry and physical track progression. Ask me about current speed, upcoming station platform sides, delay outlook, coach positions, or meal options!
                 </div>
               </div>
             </div>
 
-            <!-- Input Box & Speech Mic Button -->
-            <div class="mt-2 pt-2 border-t border-[#EEEBDA]/15 flex items-center space-x-2">
+            <div class="mt-2 pt-2 border-t ui-border flex items-center space-x-2">
               <input 
                 id="chatInput" 
                 type="text" 
                 placeholder="Ask RailPulse (e.g. 'Where is my train now?', 'Platform side?')..." 
-                class="flex-1 bg-[#282B4A] border border-[#EEEBDA]/20 rounded-xl px-3.5 py-2 text-xs text-[#EEEBDA] focus:outline-none focus:border-[#EEEBDA] transition"
+                class="flex-1 ui-input rounded-xl px-3.5 py-2 text-xs transition"
               />
-              <!-- Speech Recognition Mic Button -->
               <button 
                 id="btnMicInput" 
-                title="Voice Input (Speech-to-Text)"
-                class="p-2.5 rounded-xl bg-[#32365C] hover:bg-[#3E4370] border border-[#EEEBDA]/20 text-[#EEEBDA] transition flex items-center justify-center">
+                title="Voice Input"
+                class="p-2.5 rounded-xl ui-elevated transition flex items-center justify-center">
                 <span>🎙️</span>
               </button>
-              <!-- Speech Output Voice Toggle -->
               <button 
                 id="btnSpeechOutputToggle" 
-                title="Railway Announcer Voice Output (TTS)"
-                class="p-2.5 rounded-xl bg-[#32365C] border border-[#EEEBDA]/20 text-[#EEEBDA] transition flex items-center justify-center">
+                title="Toggle Voice Output"
+                class="p-2.5 rounded-xl ui-elevated transition flex items-center justify-center">
                 <span>🗣️</span>
               </button>
               <button 
                 id="btnSendChat" 
-                class="px-4 py-2 bg-[#F26419] hover:bg-[#E65100] text-white text-xs font-bold rounded-xl transition shadow-md">
+                class="px-4 py-2 bg-[#F26419] hover:bg-[#D95511] text-white text-xs font-bold rounded-xl transition shadow-md">
                 Send
               </button>
             </div>
           </div>
 
-          <!-- Suggested Prompt Chips & Live Quick Insights -->
           <div class="space-y-3">
-            <div class="bg-[#1C1E34] p-3.5 rounded-xl border border-[#EEEBDA]/15">
-              <h4 class="text-xs font-bold text-[#C8C5B4] uppercase tracking-wide mb-2 flex items-center space-x-1.5">
+            <div class="ui-surface p-3.5 rounded-xl">
+              <h4 class="text-xs font-bold ui-muted uppercase tracking-wide mb-2 flex items-center space-x-1.5">
                 <span>💡</span><span>Quick Queries</span>
               </h4>
               <div class="flex flex-col gap-1.5 text-xs">
-                <button class="ai-prompt-chip text-left p-2 rounded-lg bg-[#282B4A] hover:bg-[#32365C] text-[#EEEBDA] border border-[#EEEBDA]/15 transition">
+                <button class="ai-prompt-chip ui-chip text-left p-2 rounded-lg transition">
                   📍 Where is my train right now?
                 </button>
-                <button class="ai-prompt-chip text-left p-2 rounded-lg bg-[#282B4A] hover:bg-[#32365C] text-[#EEEBDA] border border-[#EEEBDA]/15 transition">
+                <button class="ai-prompt-chip ui-chip text-left p-2 rounded-lg transition">
                   🚪 Which platform side will doors open?
                 </button>
-                <button class="ai-prompt-chip text-left p-2 rounded-lg bg-[#282B4A] hover:bg-[#32365C] text-[#EEEBDA] border border-[#EEEBDA]/15 transition">
+                <button class="ai-prompt-chip ui-chip text-left p-2 rounded-lg transition">
                   ⏱️ Will my train make up the delay?
                 </button>
-                <button class="ai-prompt-chip text-left p-2 rounded-lg bg-[#282B4A] hover:bg-[#32365C] text-[#EEEBDA] border border-[#EEEBDA]/15 transition">
+                <button class="ai-prompt-chip ui-chip text-left p-2 rounded-lg transition">
                   🍱 Food & pantry availability?
                 </button>
-                <button class="ai-prompt-chip text-left p-2 rounded-lg bg-[#282B4A] hover:bg-[#32365C] text-[#EEEBDA] border border-[#EEEBDA]/15 transition">
+                <button class="ai-prompt-chip ui-chip text-left p-2 rounded-lg transition">
                   🚨 Railway emergency helpline & RPF?
                 </button>
               </div>
             </div>
 
-            <!-- Kavach Active Safety Card -->
-            <div class="bg-[#1C1E34] p-3 rounded-xl border border-[#2EC4B6]/30 flex items-center space-x-3 text-xs">
+            <div class="ui-surface p-3 rounded-xl border border-[#2EC4B6]/35 flex items-center space-x-3 text-xs">
               <span class="text-2xl">🛡️</span>
               <div>
                 <strong class="text-[#2EC4B6]">Kavach TCAS Active</strong>
-                <p class="text-[11px] text-[#C8C5B4]">Automatic Train Collision Avoidance System operational.</p>
+                <p class="text-[11px] ui-muted">Automatic Train Collision Avoidance System online.</p>
               </div>
             </div>
           </div>
-
         </div>
       </div>
 
-      <!-- ====================================================================
-           TAB 2: AI NEURAL DELAY & CONGESTION PREDICTOR
-           ==================================================================== -->
+      <!-- TAB 2-9 PANELS -->
       <div id="tabContentDelay" class="ai-tab-panel hidden">
         <div id="delayPredictorContainer"></div>
       </div>
 
-      <!-- ====================================================================
-           TAB 3: PLATFORM CROWD & COACH HEATMAP
-           ==================================================================== -->
       <div id="tabContentCrowd" class="ai-tab-panel hidden">
         <div id="crowdPredictorContainer"></div>
       </div>
 
-      <!-- ====================================================================
-           TAB 4: OFFLINE CELL-TOWER TRIANGULATION & SMART ALARM
-           ==================================================================== -->
       <div id="tabContentOffline" class="ai-tab-panel hidden">
         <div id="offlineTriangulatorContainer"></div>
       </div>
 
-      <!-- ====================================================================
-           TAB 5: COACH POSITION & PNR STATUS CHECKER
-           ==================================================================== -->
       <div id="tabContentCoaches" class="ai-tab-panel hidden">
         <div id="coachLayoutContainer"></div>
         <div id="platformWalkContainer"></div>
         <div id="pnrCheckerContainer"></div>
       </div>
 
-      <!-- ====================================================================
-           TAB 6: LIVE STATION BOARD & ROUTE SEARCH
-           ==================================================================== -->
       <div id="tabContentStationBoard" class="ai-tab-panel hidden">
         <div id="liveStationBoardContainer"></div>
       </div>
 
-      <!-- ====================================================================
-           TAB 7: 3D COACH BERTH MAP & SEAT INSPECTOR
-           ==================================================================== -->
       <div id="tabContentBerths" class="ai-tab-panel hidden">
         <div id="berthInspectorContainer"></div>
       </div>
 
-      <!-- ====================================================================
-           TAB 8: IRCTC E-CATERING & SEAT MEAL DELIVERY
-           ==================================================================== -->
       <div id="tabContentCatering" class="ai-tab-panel hidden">
         <div id="eCateringContainer"></div>
       </div>
 
-      <!-- ====================================================================
-           TAB 9: LOCOMOTIVE TRACTION & RIDE DYNAMICS
-           ==================================================================== -->
       <div id="tabContentDynamics" class="ai-tab-panel hidden">
         <div id="advancedTelemetryContainer"></div>
         <div id="trackTopologyContainer"></div>
@@ -387,23 +352,23 @@
 
   </main>
 
-  <!-- ========================================================================
-       FOOTER - EDITORIAL MIDNIGHT INDIGO & VANILLA
-       ======================================================================== -->
-  <footer class="mt-auto border-t border-[#EEEBDA]/15 py-4 px-4 text-center text-xs text-[#C8C5B4] bg-[#1C1E34]">
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t ui-border py-4 px-4 text-center text-xs ui-muted ui-header">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div class="flex items-center space-x-2">
-        <span class="font-bold text-[#EEEBDA]">🚆 RailPulse</span>
-        <span>— Inspired by "Where is my Train" with Midnight Indigo & Vanilla Transit Aesthetics</span>
+        <span class="font-bold ui-text">🚆 RailPulse</span>
+        <span>— Midnight Indigo & Vanilla Indian Railways Reality Tracker</span>
       </div>
       <div>
-        Keyboard Shortcuts: <code class="px-1.5 py-0.5 rounded bg-[#282B4A] text-[#EEEBDA] border border-[#EEEBDA]/20">Space (Honk)</code> <code class="px-1.5 py-0.5 rounded bg-[#282B4A] text-[#EEEBDA] border border-[#EEEBDA]/20">W / S (Throttle/Brake)</code> <code class="px-1.5 py-0.5 rounded bg-[#282B4A] text-[#EEEBDA] border border-[#EEEBDA]/20">C (Cam)</code>
+        Shortcuts:
+        <code class="px-1.5 py-0.5 rounded ui-surface ui-text">Space (Horn)</code>
+        <code class="px-1.5 py-0.5 rounded ui-surface ui-text">W / S (Throttle/Brake)</code>
+        <code class="px-1.5 py-0.5 rounded ui-surface ui-text">C (Cam)</code>
+        <code class="px-1.5 py-0.5 rounded ui-surface ui-text">M (Mute)</code>
       </div>
     </div>
   </footer>
 
-  <!-- Main ES6 Application Script -->
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
-
