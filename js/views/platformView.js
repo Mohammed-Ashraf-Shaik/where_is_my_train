@@ -1,7 +1,8 @@
 /**
- * RailPulse AI - Station Platform 2.5D View
- * Station-level perspective showing platform markings, coach indicator boards, and arriving/through-running rake
- * Editorial Midnight Indigo (#282B4A) & Vanilla (#EEEBDA) Design System
+ * RailPulse - Station Platform 2.5D View
+ * Dynamic platform perspective showing authentic coach guidance LED boards,
+ * articulated rake coaches with bogies/doors/windows, and live active train number.
+ * Supports Midnight Indigo Night & Vanilla Daylight themes.
  */
 
 export class PlatformView {
@@ -14,20 +15,24 @@ export class PlatformView {
 
     this.physics = null;
     this.train = null;
-    this.throughRunX = -600;
+    this.throughRunX = -500;
+    this.isNightMode = true;
 
+    this.width = 800;
+    this.height = 460;
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
 
   resize() {
     const rect = this.container.getBoundingClientRect();
-    const w = rect.width || this.container.parentElement?.clientWidth || 800;
-    const h = rect.height || this.container.parentElement?.clientHeight || 480;
+    const w = Math.max(300, rect.width || this.container.parentElement?.clientWidth || 800);
+    const h = Math.max(240, rect.height || this.container.parentElement?.clientHeight || 460);
+    const dpr = window.devicePixelRatio || 1;
 
-    this.canvas.width = w * window.devicePixelRatio;
-    this.canvas.height = h * window.devicePixelRatio;
-    this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    this.canvas.width = Math.round(w * dpr);
+    this.canvas.height = Math.round(h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.width = w;
     this.height = h;
   }
@@ -37,9 +42,13 @@ export class PlatformView {
     this.train = train;
   }
 
+  setTheme(isNight) {
+    this.isNightMode = isNight;
+  }
+
   render() {
     if (!this.physics || !this.train) return;
-    if (this.width === 0 || this.height === 0) this.resize();
+    if (this.width < 10 || this.height < 10) this.resize();
 
     const ctx = this.ctx;
     const w = this.width;
@@ -49,208 +58,250 @@ export class PlatformView {
     ctx.save();
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Station Roof & Sky (Midnight Indigo)
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.4);
-    skyGrad.addColorStop(0, "#181A2D");
-    skyGrad.addColorStop(1, "#282B4A");
+    // 1. Station Roof & Sky
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.44);
+    if (this.isNightMode) {
+      skyGrad.addColorStop(0, "#15172B");
+      skyGrad.addColorStop(1, "#282B4A");
+    } else {
+      skyGrad.addColorStop(0, "#D8E6F3");
+      skyGrad.addColorStop(1, "#EEEBDA");
+    }
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, h * 0.4);
+    ctx.fillRect(0, 0, w, h * 0.44);
 
-    // Platform Overhead Steel Canopy Structure
-    ctx.fillStyle = "#22253E";
-    ctx.fillRect(0, 0, w, 28);
-    for (let x = 40; x < w; x += 120) {
-      ctx.strokeStyle = "#383C66";
+    // Overhead Steel Truss Canopy
+    ctx.fillStyle = this.isNightMode ? "#1E2138" : "#3E4370";
+    ctx.fillRect(0, 0, w, 26);
+    for (let x = 40; x < w; x += 130) {
+      ctx.strokeStyle = this.isNightMode ? "#383C66" : "#626792";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(x, 28);
-      ctx.lineTo(x + 30, h * 0.45);
+      ctx.moveTo(x, 26);
+      ctx.lineTo(x + 28, h * 0.46);
       ctx.stroke();
+
+      // Warm platform canopy lamps
+      ctx.fillStyle = "#FFF5C0";
+      ctx.fillRect(x + 36, 26, 24, 3);
     }
 
-    // 2. Track bed (Below Platform)
+    // 2. Track bed & Platform
     const platY = h * 0.58;
-    ctx.fillStyle = "#161828"; // Ballast
+    ctx.fillStyle = this.isNightMode ? "#141626" : "#BDB69E";
     ctx.fillRect(0, platY + 10, w, h - (platY + 10));
 
-    // Platform Concrete Face & Edge
-    ctx.fillStyle = "#282B4A";
-    ctx.fillRect(0, platY - 55, w, 65);
-    ctx.fillStyle = "#1E2036";
-    ctx.fillRect(0, platY + 10, w, 22);
+    // Concrete Platform Apron
+    ctx.fillStyle = this.isNightMode ? "#282B4A" : "#E4E0CE";
+    ctx.fillRect(0, platY - 56, w, 66);
+    ctx.fillStyle = this.isNightMode ? "#1C1E34" : "#CCC6AF";
+    ctx.fillRect(0, platY + 10, w, 20);
 
-    // Yellow Caution Tactile Boarding Strip on Platform Edge
-    ctx.fillStyle = "#FFDD00";
-    ctx.fillRect(0, platY + 6, w, 5);
+    // Tactile Yellow Boarding Strip
+    ctx.fillStyle = "#F6AE2D";
+    ctx.fillRect(0, platY + 5, w, 5);
 
-    // Track Sleepers on lower bed
-    ctx.strokeStyle = "#32365C";
+    // Digital LED Coach Position Indicators hanging neatly along platform edge
+    const coaches = this.train.rakeComposition || [];
+    for (let i = 0; i < Math.min(5, coaches.length); i++) {
+      const bx = 95 + i * 145;
+      if (bx > w - 80) break;
+      ctx.fillStyle = "#141626";
+      ctx.fillRect(bx - 24, platY - 46, 48, 18);
+      ctx.strokeStyle = "#EEEBDA";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx - 24, platY - 46, 48, 18);
+      ctx.fillStyle = "#F26419";
+      ctx.font = "bold 9px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(coaches[i].code, bx, platY - 34);
+    }
+
+    // Sleepers
+    ctx.strokeStyle = this.isNightMode ? "#32365C" : "#9E9783";
     ctx.lineWidth = 5;
     for (let x = 10; x < w; x += 26) {
       ctx.beginPath();
-      ctx.moveTo(x, platY + 34);
-      ctx.lineTo(x, h - 10);
+      ctx.moveTo(x, platY + 32);
+      ctx.lineTo(x, h - 8);
       ctx.stroke();
     }
 
-    // Double Running Steel Rails
-    ctx.strokeStyle = "#EEEBDA";
-    ctx.lineWidth = 3.5;
-    ctx.shadowColor = "#F26419";
-    ctx.shadowBlur = 6;
-    // Rail 1
+    // Running Steel Rails
+    ctx.strokeStyle = this.isNightMode ? "#EEEBDA" : "#282B4A";
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(0, platY + 44);
-    ctx.lineTo(w, platY + 44);
+    ctx.moveTo(0, platY + 42);
+    ctx.lineTo(w, platY + 42);
     ctx.stroke();
-    // Rail 2
-    ctx.beginPath();
-    ctx.moveTo(0, platY + 74);
-    ctx.lineTo(w, platY + 74);
-    ctx.stroke();
-    ctx.shadowBlur = 0;
 
-    // 3. Train Positioning Logic (Guaranteed Visible Action!)
+    ctx.beginPath();
+    ctx.moveTo(0, platY + 72);
+    ctx.lineTo(w, platY + 72);
+    ctx.stroke();
+
+    // 3. Train Positioning
     let trainX = 0;
     const isDocked = tele.isStationDwell;
-    const isApproaching = parseFloat(tele.remainingKmToNext) < 3.5;
+    const remKm = parseFloat(tele.remainingKmToNext);
+    const isApproaching = !isDocked && remKm < 4.5;
 
     if (isDocked) {
-      // Train is gracefully docked at platform center
-      trainX = w * 0.55;
+      trainX = w * 0.62;
       this.throughRunX = trainX;
     } else if (isApproaching) {
-      // Pulling in smoothly
-      const approachFactor = 1.0 - (parseFloat(tele.remainingKmToNext) / 3.5);
-      trainX = (w * 0.55) * approachFactor;
+      const approachFactor = 1.0 - remKm / 4.5;
+      trainX = w * 0.62 * approachFactor;
       this.throughRunX = trainX;
     } else {
-      // Express Through-Run or En Route: Continuously animate train passing along platform!
-      const passSpeed = Math.max(12, (tele.speedKmh / 160) * 28);
+      const passSpeed = Math.max(8, (tele.speedKmh / 160) * 26);
       this.throughRunX += passSpeed;
-      if (this.throughRunX > w + 450) {
-        this.throughRunX = -650;
+      if (this.throughRunX > w + 750) {
+        this.throughRunX = -150;
       }
       trainX = this.throughRunX;
     }
 
-    // 4. Draw Locomotive Rake alongside platform
-    this.drawPlatformTrainRake(ctx, trainX, platY + 54, tele);
+    // 4. Articulated Platform Train Rake
+    this.drawArticulatedRake(ctx, trainX, platY + 52, isDocked);
 
-    // 5. Authentic Overhead Indian Railways Platform Board
+    // 5. Overhead Junction Board
     this.drawStationBoard(ctx, w, platY, tele, isDocked, isApproaching);
 
     ctx.restore();
   }
 
-  drawPlatformTrainRake(ctx, noseX, trackY, tele) {
+  drawArticulatedRake(ctx, noseX, trackY, isDocked) {
     const isVandeBharat = this.train.name.includes("Vande Bharat");
-    const rakeLen = 650; // Long realistic multi-coach train rake
+    const coaches = this.train.rakeComposition || [];
+    const coachW = 148;
+    const gap = 8;
 
     ctx.save();
     ctx.translate(noseX, trackY);
 
-    // Ground Shadow under train
-    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-    ctx.fillRect(-rakeLen, -8, rakeLen + 40, 36);
+    // Aerodynamic Loco / Engine (120px)
+    const locoW = 110;
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(-locoW - 5, 10, locoW + 52, 18);
 
-    // Coach Bogie Wheels
-    ctx.fillStyle = "#181A2D";
-    for (let bx = -rakeLen + 20; bx < 30; bx += 85) {
-      ctx.fillRect(bx, 10, 22, 14);
-      ctx.fillStyle = "#C8C5B4";
-      ctx.beginPath();
-      ctx.arc(bx + 4, 20, 6, 0, Math.PI * 2);
-      ctx.arc(bx + 18, 20, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#181A2D";
-    }
-
-    // Full Train Coach Body
+    // Loco body + aerodynamic slant nose
     ctx.fillStyle = isVandeBharat ? "#EEEBDA" : "#8A1C1C";
-    ctx.fillRect(-rakeLen, -42, rakeLen, 52);
     ctx.strokeStyle = isVandeBharat ? "#282B4A" : "#4A1111";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(-rakeLen, -42, rakeLen, 52);
-
-    // Livery Center Band (Midnight Indigo for Vande Bharat; Gold for Rajdhani)
-    ctx.fillStyle = isVandeBharat ? "#282B4A" : "#F6AE2D";
-    ctx.fillRect(-rakeLen, -15, rakeLen, 12);
-
-    // Glowing Warm Passenger Windows & Coach Doors
-    ctx.fillStyle = "#FFF5C0";
-    ctx.shadowColor = "#F6AE2D";
-    ctx.shadowBlur = 10;
-    for (let wx = -rakeLen + 25; wx < -15; wx += 36) {
-      ctx.fillRect(wx, -35, 22, 16);
-    }
-    ctx.shadowBlur = 0;
-
-    // Aerodynamic Vande Bharat Bullet Nose
-    ctx.fillStyle = isVandeBharat ? "#EEEBDA" : "#8A1C1C";
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(0, -42);
-    ctx.lineTo(55, -12);
-    ctx.lineTo(50, 10);
-    ctx.lineTo(0, 10);
+    ctx.moveTo(-locoW, -42);
+    ctx.lineTo(0, -42);
+    ctx.lineTo(54, -12);
+    ctx.lineTo(48, 10);
+    ctx.lineTo(-locoW, 10);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Nose livery curve
+    // Livery stripe
     ctx.fillStyle = isVandeBharat ? "#282B4A" : "#F6AE2D";
     ctx.beginPath();
-    ctx.moveTo(0, -15);
+    ctx.moveTo(-locoW, -15);
+    ctx.lineTo(2, -15);
     ctx.lineTo(45, -3);
     ctx.lineTo(40, 5);
-    ctx.lineTo(0, 5);
+    ctx.lineTo(-locoW, 5);
     ctx.closePath();
     ctx.fill();
 
-    // Twin High-beam Headlights
+    // Windshield & Headlight
+    ctx.fillStyle = "#16182C";
+    ctx.beginPath();
+    ctx.moveTo(4, -38);
+    ctx.lineTo(36, -16);
+    ctx.lineTo(12, -16);
+    ctx.closePath();
+    ctx.fill();
+
     ctx.fillStyle = "#FFF9E6";
     ctx.shadowColor = "#F26419";
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 14;
     ctx.beginPath();
-    ctx.arc(48, -4, 5, 0, Math.PI * 2);
+    ctx.arc(46, -4, 4.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
+
+    // Draw Passenger Coaches (skip DTC-1 lead car on EMU since lead car is already drawn as the aerodynamic cab)
+    const startIdx = isVandeBharat ? 1 : 0;
+    const passengerCars = coaches.slice(startIdx, startIdx + 5);
+    passengerCars.forEach((coach, i) => {
+      const cx = -locoW - gap - i * (coachW + gap) - coachW;
+      // Vestibule
+      ctx.fillStyle = "#141626";
+      ctx.fillRect(cx + coachW, -38, gap, 46);
+
+      // Coach shadow & bogies
+      ctx.fillStyle = "rgba(0,0,0,0.3)";
+      ctx.fillRect(cx, 10, coachW, 16);
+      ctx.fillStyle = "#181A2D";
+      ctx.fillRect(cx + 16, 10, 26, 12);
+      ctx.fillRect(cx + coachW - 42, 10, 26, 12);
+
+      // Coach Shell
+      ctx.fillStyle = isVandeBharat ? "#EEEBDA" : "#8A1C1C";
+      ctx.fillRect(cx, -42, coachW, 52);
+      ctx.strokeRect(cx, -42, coachW, 52);
+
+      // Livery band
+      ctx.fillStyle = isVandeBharat ? "#282B4A" : "#F6AE2D";
+      ctx.fillRect(cx, -15, coachW, 11);
+
+      // Passenger windows & Coach Code
+      ctx.fillStyle = this.isNightMode ? "#FFF5C0" : "#282B4A";
+      for (let wx = cx + 18; wx < cx + coachW - 24; wx += 22) {
+        ctx.fillRect(wx, -35, 14, 14);
+      }
+
+      // Boarding Door (highlights green when docked!)
+      ctx.fillStyle = isDocked ? "#2EC4B6" : "#3E4370";
+      ctx.fillRect(cx + 4, -36, 10, 42);
+
+      // Coach Code Label
+      ctx.fillStyle = isVandeBharat ? "#EEEBDA" : "#181A2D";
+      ctx.font = "bold 9px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(coach?.code || `C${i + 1}`, cx + coachW / 2, -6);
+    });
 
     ctx.restore();
   }
 
   drawStationBoard(ctx, w, platY, tele, isDocked, isApproaching) {
-    const boardW = 380;
-    const boardH = 58;
+    const boardW = Math.min(430, w - 40);
+    const boardH = 54;
     const bx = (w - boardW) / 2;
-    const by = platY - 105;
+    const by = 42;
 
-    // Midnight Indigo casing with Vanilla Border
     ctx.fillStyle = "#181A2D";
     ctx.fillRect(bx, by, boardW, boardH);
     ctx.strokeStyle = "#EEEBDA";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(bx, by, boardW, boardH);
 
-    // Platform Yellow Destination Board Text
     ctx.fillStyle = "#FFDD00";
-    ctx.font = "bold 13px sans-serif";
+    ctx.font = "bold 12.5px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`${tele.nextStation.toUpperCase()} — PLATFORM ${tele.nextStationPlatform}`, w / 2, by + 22);
+    ctx.fillText(`${tele.nextStation.toUpperCase()} — PLATFORM ${tele.nextStationPlatform}`, w / 2, by + 21);
 
     let statusText = "";
     if (isDocked) {
       ctx.fillStyle = "#2EC4B6";
-      statusText = `HALTED AT DOCK: DEPARTS IN ${tele.dwellSecondsLeft}s`;
+      statusText = `${this.train.number} HALTED AT DOCK • DEPARTS IN ${tele.dwellSecondsLeft}s`;
     } else if (isApproaching) {
       ctx.fillStyle = "#F6AE2D";
-      statusText = `APPROACHING PLATFORM: ${tele.speedKmh} KM/H (ETA: ${tele.etaMinutes}m)`;
+      statusText = `${this.train.number} APPROACHING PF ${tele.nextStationPlatform}: ${tele.speedKmh} KM/H`;
     } else {
       ctx.fillStyle = "#6AD5FF";
-      statusText = `⚡ EXPRESS TRACK: 22436 PASSING AT ${tele.speedKmh} KM/H`;
+      statusText = `${this.train.number} EXPRESS THROUGH-RUN • ${tele.speedKmh} KM/H`;
     }
 
     ctx.font = "bold 11px monospace";
-    ctx.fillText(statusText, w / 2, by + 42);
+    ctx.fillText(statusText, w / 2, by + 40);
   }
 }
