@@ -1,12 +1,22 @@
 /**
- * RailPulse AI - Multilingual Station Announcement & Soundboard FX
+ * RailPulse - Multilingual Station Announcement & Soundboard FX
  * Synthesizes Hindi/English railway station announcer alerts, guard whistles & crossing bells
- * Authentic Indian Railways Public Address (PA) Acoustics
+ * Includes reliable async SpeechSynthesis voice loading and live visual PA subtitle callbacks
  */
+
+import { showToast } from "../core/appStore.js";
 
 export class StationAnnouncementPack {
   constructor(soundEngine) {
     this.sound = soundEngine;
+    this.voices = [];
+
+    if ("speechSynthesis" in window) {
+      this.voices = window.speechSynthesis.getVoices();
+      window.speechSynthesis.addEventListener?.("voiceschanged", () => {
+        this.voices = window.speechSynthesis.getVoices();
+      });
+    }
   }
 
   playGuardWhistle() {
@@ -18,11 +28,10 @@ export class StationAnnouncementPack {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    // High pitched pea whistle (~2450Hz with fast modulation)
     osc.type = "triangle";
     osc.frequency.setValueAtTime(2450, now);
-    osc.frequency.linearRampToValueAtTime(2550, now + 0.4);
-    osc.frequency.linearRampToValueAtTime(2350, now + 0.8);
+    osc.frequency.linearRampToValueAtTime(2560, now + 0.38);
+    osc.frequency.linearRampToValueAtTime(2360, now + 0.78);
 
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(0.18, now + 0.05);
@@ -44,7 +53,7 @@ export class StationAnnouncementPack {
     const bellCount = 6;
 
     for (let i = 0; i < bellCount; i++) {
-      const strikeTime = now + (i * 0.28);
+      const strikeTime = now + i * 0.28;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
@@ -64,49 +73,54 @@ export class StationAnnouncementPack {
   }
 
   speakAnnouncement(trainNumber, trainName, stationName, platform, language = "en", type = "arrival") {
-    // 1. Play authentic three-note railway chime
     this.sound.playStationChime();
 
-    // 2. Synthesize voice after chime finishes
+    const spacedNumber = String(trainNumber).split("").join(" ");
+    let text = "";
+    let langCode = "en-IN";
+
+    if (language === "hi") {
+      langCode = "hi-IN";
+      if (type === "departure") {
+        text = `यात्रीगण कृपया ध्यान दें। गाड़ी संख्या ${spacedNumber}, ${trainName}, ${stationName} के प्लेटफार्म क्रमांक ${platform} से प्रस्थान करने के लिए तैयार है।`;
+      } else {
+        text = `यात्रीगण कृपया ध्यान दें। गाड़ी संख्या ${spacedNumber}, ${trainName}, ${stationName} के प्लेटफार्म क्रमांक ${platform} पर आ रही है।`;
+      }
+    } else {
+      langCode = "en-IN";
+      if (type === "departure") {
+        text = `May I have your attention please. Train number ${spacedNumber}, ${trainName}, is ready for departure from ${stationName}, Platform Number ${platform}.`;
+      } else {
+        text = `May I have your attention please. Train number ${spacedNumber}, ${trainName}, arriving shortly at ${stationName}, Platform Number ${platform}.`;
+      }
+    }
+
+    showToast({
+      title: language === "hi" ? `PA घोषणा • PF ${platform}` : `Station PA • Platform ${platform}`,
+      message: text,
+      variant: "info",
+      durationMs: 5500
+    });
+
     setTimeout(() => {
-      if (!("speechSynthesis" in window)) return;
+      if (!("speechSynthesis" in window) || this.sound.isMuted) return;
       window.speechSynthesis.cancel();
 
-      let text = "";
-      let langCode = "en-IN";
-
-      // Space out train numbers for authentic cadence: e.g. "2 2 4 3 6"
-      const spacedNumber = String(trainNumber).split("").join(" ");
-
-      if (language === "hi") {
-        langCode = "hi-IN";
-        if (type === "departure") {
-          text = `यात्रीगण कृपया ध्यान दें। गाड़ी संख्या ${spacedNumber}, ${trainName}, प्लेटफार्म नंबर ${platform} से प्रस्थान करने के लिए तैयार है।`;
-        } else {
-          text = `यात्रीगण कृपया ध्यान दें। गाड़ी संख्या ${spacedNumber}, ${trainName}, प्लेटफार्म क्रमांक ${platform} पर आ रही है।`;
-        }
-      } else {
-        langCode = "en-IN";
-        if (type === "departure") {
-          text = `May I have your attention please. Train number ${spacedNumber}, ${trainName}, is ready for departure from Platform Number ${platform}.`;
-        } else {
-          text = `May I have your attention please. Train number ${spacedNumber}, ${trainName}, arriving shortly on Platform Number ${platform}.`;
-        }
-      }
-
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.88;
+      utterance.rate = 0.9;
       utterance.pitch = 1.02;
       utterance.lang = langCode;
 
-      // Select matching accent voice if available
-      const voices = window.speechSynthesis.getVoices();
-      const matchedVoice = voices.find(v => v.lang.startsWith(langCode.slice(0, 2)) || v.name.includes("India"));
+      const availableVoices = this.voices.length ? this.voices : window.speechSynthesis.getVoices();
+      const matchedVoice =
+        availableVoices.find((v) => v.lang === langCode) ||
+        availableVoices.find((v) => v.lang.startsWith(langCode.slice(0, 2))) ||
+        availableVoices.find((v) => v.name.includes("India"));
       if (matchedVoice) {
         utterance.voice = matchedVoice;
       }
 
       window.speechSynthesis.speak(utterance);
-    }, 1200);
+    }, 950);
   }
 }
