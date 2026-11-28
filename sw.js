@@ -4,13 +4,14 @@
  * Strategy: Cache First, Network Fallback
  */
 
-const CACHE_NAME = "railpulse-v1.3.0";
+const CACHE_NAME = "railpulse-v1.4.0";
 
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./css/style.css",
+  "./js/core/appStore.js",
   "./js/app.js",
   "./js/data/trainData.js",
   "./js/audio/soundEngine.js",

@@ -17,6 +17,7 @@ REQUIRED_FILES = [
     "vercel.json",
     ".github/workflows/deploy.yml",
     "css/style.css",
+    "js/core/appStore.js",
     "js/app.js",
     "js/data/trainData.js",
     "js/audio/soundEngine.js",
