@@ -1,3 +1,8 @@
+HI GUYS THIS IS SIDE PROJECT BUILT COMPLETELY WITH ANTIGRAVITY DONT TAKE IT SERIOUSLY, IT DOSN'T WORK PROPERLY ALSO UI IS NOT THAT MUCH GOOD 
+
+
+
+
 # RailPulse - Where Is My Train: Live Reality Tracker 🚆⚡
 
 [![Live on Vercel](https://img.shields.io/badge/Live%20Website-Vercel-282B4A?style=for-the-badge&logo=vercel)](https://whereismytrain-seven.vercel.app/)
